@@ -397,6 +397,9 @@
 
 		$(document).on("sidebar-expand", (_e, info) => {
 			if (info && info.sidebar_expand) peek(false);
+			// Frappe redraws the rail when the workspace changes, which takes
+			// `.expanded` off again; a peek under the pointer outlives that.
+			else if (ROOT.hasAttribute(PEEK_ATTR)) peek(true);
 		});
 
 		setupPeek(sb);
@@ -405,15 +408,34 @@
 
 	function railShowing() {
 		const sb = appSidebar();
-		return !!(sb && wideEnough() && !sb.sidebar_expanded);
+		// Beside a pinned dock Frappe hides a collapsed sidebar altogether,
+		// so there is no rail to open.
+		return !!(
+			sb &&
+			wideEnough() &&
+			!sb.sidebar_expanded &&
+			!sb.wrapper.hasClass("sidebar-hidden")
+		);
 	}
 
 	function peek(on) {
 		clearTimeout(state.peekTimer);
 		state.peekTimer = null;
 		const sb = appSidebar();
-		const show = !!on && railShowing();
-		if (sb) sb.wrapper.toggleClass(PEEK_CLASS, show);
+		const rail = railShowing();
+		const show = !!on && rail;
+		if (sb) {
+			const was = sb.wrapper.hasClass(PEEK_CLASS);
+			sb.wrapper.toggleClass(PEEK_CLASS, show);
+			// Frappe folds the labels away on `:not(.expanded)`, so the peek
+			// borrows the class. It is only given back while the rail is still
+			// what Frappe is drawing: otherwise the class is Frappe's own.
+			if (show || (was && rail)) {
+				sb.wrapper.toggleClass("expanded", show);
+				// The rows' names are tooltips on the rail and text in the peek.
+				if (typeof sb.label_rail_rows === "function") sb.label_rail_rows();
+			}
+		}
 		if (show) ROOT.setAttribute(PEEK_ATTR, "");
 		else ROOT.removeAttribute(PEEK_ATTR);
 	}

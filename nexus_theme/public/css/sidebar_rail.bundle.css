@@ -3,8 +3,7 @@
    ------------------------------------------------------------------
    Frappe 16 already draws the collapsed sidebar: `.body-sidebar` is a
    narrow in-flow column while `.body-sidebar-container` lacks
-   `.expanded`, and an absolute overlay with a same-width placeholder
-   behind it while it has it (desk/sidebar.scss). This file only adds
+   `.expanded`, and full width while it has it (desk/sidebar.scss). This file only adds
    to that, and only while sidebar_rail.js has marked the page with
    <html data-nexus-rail data-nexus-rail-host>, which it does on screens
    wide enough for the rail — never on a phone, where Frappe's drawer
@@ -15,8 +14,8 @@
    * the expand chevron always visible while collapsed (Frappe shows it
      only on hover), so the way back is never hidden;
    * the hover "peek": .nexus-rail-peek opens the rail as an overlay
-     over the page while a placeholder holds its column, so nothing
-     under it moves;
+     over the page while its container holds the rail's column, so
+     nothing under it moves;
    * no width animation for anyone who asked for reduced motion;
    * on Frappe 15, the page side section kept hidden before the script
      has reached it, so a collapsed sidebar does not flash open.
@@ -28,15 +27,15 @@
    ================================================================== */
 
 html[data-nexus-rail-host="v16"] {
-  /* Frappe draws the rail 50px wide, with 8px either side of a 34px
-     column of icons. The rail keeps that column and only changes the
-     space around it. */
+  /* Frappe draws the rail 48px wide, and the insets around its icons are
+     inside that. The rail keeps those 48px whole, since anything less
+     clips the icons, and only adds space around them. */
   --nx-rail-width: 56px;
-  --nx-rail-inner: 34px;
+  --nx-rail-inner: 48px;
 }
 
 html[data-nexus-rail-host="v16"][data-density="compact"] {
-  --nx-rail-width: 50px; /* Frappe's own */
+  --nx-rail-width: 48px; /* Frappe's own */
 }
 
 html[data-nexus-rail-host="v16"][data-density="spacious"] {
@@ -62,24 +61,22 @@ html[data-nexus-rail-host="v16"][data-density="spacious"] {
     visibility: visible;
   }
 
-  /* ---- Peek: the rail opened as an overlay ---- */
-  html[data-nexus-rail-host="v16"]
-    .body-sidebar-container.nexus-rail-peek:not(.expanded)
-    .body-sidebar-placeholder {
+  /* ---- Peek: the rail opened as an overlay ----
+     sidebar_rail.js also puts Frappe's own `.expanded` on the container
+     for as long as the peek lasts, because Frappe folds the labels away
+     on `:not(.expanded)`. What is left to do here is keep it an overlay. */
+  html[data-nexus-rail-host="v16"] .body-sidebar-container.nexus-rail-peek {
     /* Holds the rail's column while the sidebar floats above it. */
-    display: flex;
+    flex: 0 0 var(--nx-rail-width);
     width: var(--nx-rail-width);
   }
 
   html[data-nexus-rail-host="v16"]
-    .body-sidebar-container.nexus-rail-peek:not(.expanded)
+    .body-sidebar-container.nexus-rail-peek
     .body-sidebar {
-    /* Frappe's expanded sidebar is positioned the same way: out of the
-       flow, at the spot it held in it. */
     position: absolute;
     width: var(--sidebar-width, 220px);
-    /* Frappe's expanded padding. */
-    padding-inline: 8px;
+    padding-inline: 0; /* Frappe's own */
     box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.18));
   }
 
@@ -87,17 +84,17 @@ html[data-nexus-rail-host="v16"][data-density="spacious"] {
      shows the sidebar as it looks open, so they come back while it
      lasts. */
   html[data-nexus-rail-host="v16"]
-    .body-sidebar-container.nexus-rail-peek:not(.expanded)
+    .body-sidebar-container.nexus-rail-peek
     .avatar-name-email {
     display: block !important;
   }
 
   html[data-nexus-rail-host="v16"]
-    .body-sidebar-container.nexus-rail-peek:not(.expanded)
+    .body-sidebar-container.nexus-rail-peek
     .onboarding-sidebar
     span,
   html[data-nexus-rail-host="v16"]
-    .body-sidebar-container.nexus-rail-peek:not(.expanded)
+    .body-sidebar-container.nexus-rail-peek
     .promotional-banner-title {
     display: inline !important;
   }
