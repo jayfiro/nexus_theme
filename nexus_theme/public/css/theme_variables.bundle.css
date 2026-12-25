@@ -300,6 +300,33 @@ html[data-app-theme][data-theme="dark"] .desk-alert .close .icon {
   fill: #f3f4f6 !important;
 }
 
+/* ---- Text scale ----
+   Frappe sizes forms, tables, lists and the sidebar from its own --text-*
+   variables, which are fixed pixel values, so the theme's font size on its
+   own only reached text that inherits from <body>. Derive the scale from it
+   instead. At 14px every value here equals Frappe's own. */
+html[data-app-theme] {
+  --nx-fs: var(--theme-font-size-base, 14px);
+  --text-2xs: calc(var(--nx-fs) - 3px);
+  --text-xs: calc(var(--nx-fs) - 2px);
+  --text-sm: calc(var(--nx-fs) - 1px);
+  --text-base: var(--nx-fs);
+  --text-lg: calc(var(--nx-fs) + 2px);
+  --text-xl: calc(var(--nx-fs) + 3px);
+  --text-2xl: calc(var(--nx-fs) + 4px);
+  --input-height: calc(var(--nx-fs) + 14px);
+}
+
+/* Keeps the density modes' input heights (density.bundle.css) in step:
+   24px and 32px at the default font size. */
+html[data-app-theme][data-density="compact"] {
+  --input-height: calc(var(--nx-fs) + 10px);
+}
+
+html[data-app-theme][data-density="spacious"] {
+  --input-height: calc(var(--nx-fs) + 18px);
+}
+
 html[data-app-theme],
 html[data-app-theme] body,
 html[data-app-theme] .page-container,
